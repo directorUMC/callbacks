@@ -16,10 +16,23 @@
   #sheet { position: fixed; left: 0; right: 0; top: calc(-1 * var(--crop, 0px)); width: 100%; height: calc(100% + var(--crop, 0px)); border: 0; display: block; background: transparent; }
   #wait { position: fixed; inset: 0; display: grid; place-items: center; gap: 14px; align-content: center; transition: opacity .3s; }
   #wait.gone { opacity: 0; pointer-events: none; }
-  .spin { width: 34px; height: 34px; border-radius: 50%; border: 3px solid rgba(255,255,255,.3); border-top-color: #F2C230; animation: s 0.9s linear infinite; }
-  @keyframes s { to { transform: rotate(360deg); } }
-  #wait p { margin: 0; font-size: 15px; opacity: .9; }
-  #wait a { color: #fff; }
+  /* Same Upright loading card the sheet shows while it signs in, so the hand-over is seamless */
+  .ucard { position: relative; width: min(380px, calc(100vw - 32px)); box-sizing: border-box; background: #fff; border-radius: 22px; padding: 38px 30px 30px; overflow: hidden;
+           box-shadow: 0 2px 6px rgba(6,26,48,.18), 0 28px 64px rgba(6,26,48,.38); display: flex; flex-direction: column; align-items: center; gap: 18px; }
+  .ucard::before { content: ""; position: absolute; inset: 0 0 auto; height: 6px; background: linear-gradient(90deg, #1A7BC2 0 58%, #63B556 58% 82%, #F2C230 82%); }
+  .ulogo { position: relative; overflow: hidden; border-radius: 10px; padding: 4px 6px; animation: uFloat 2.4s ease-in-out infinite; }
+  .ulogo img { display: block; height: 64px; width: auto; }
+  .ushine { position: absolute; top: -20%; bottom: -20%; left: -60%; width: 40%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.85), transparent); transform: skewX(-18deg); animation: uShine 1.9s ease-in-out infinite; }
+  .uwings { display: flex; gap: 6px; align-items: center; height: 8px; }
+  .uwings b { display: block; width: 54px; height: 7px; border-radius: 99px; transform-origin: left center; animation: uWing 1.2s ease-in-out infinite; }
+  .uwings b:nth-child(1) { background: #1A7BC2; } .uwings b:nth-child(2) { background: #63B556; animation-delay: .18s; } .uwings b:nth-child(3) { background: #F2C230; animation-delay: .36s; }
+  .ucard p { margin: 0; font-size: 16px; font-weight: 600; color: #0B2E52; text-align: center; }
+  .ucard p#slow { font-size: 13.5px; font-weight: 400; color: #4C5E72; }
+  .ucard a { color: #1A7BC2; }
+  @keyframes uWing { 0%, 100% { transform: scaleX(.35); opacity: .55; } 50% { transform: scaleX(1); opacity: 1; } }
+  @keyframes uShine { 0% { left: -60%; } 60%, 100% { left: 130%; } }
+  @keyframes uFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+  @media (prefers-reduced-motion: reduce) { .ulogo, .ushine, .uwings b { animation: none; } .ushine { display: none; } .uwings b { transform: none; opacity: 1; } }
   /* Phones: the Call button shows this bar, a real link on the main page, so iPhone/Android hand the call to the 3CX app */
   #dial { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; padding: 16px max(16px, env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
           background: #fff; color: #0B2E52; border-radius: 18px 18px 0 0; box-shadow: 0 -8px 30px rgba(11,46,82,.35); display: grid; gap: 10px; transform: translateY(110%); transition: transform .22s ease; }
@@ -30,7 +43,7 @@
 </style>
 </head>
 <body>
-<div id="wait"><div class="spin"></div><p>Opening the Upright Call Back Sheet…</p><p id="slow" hidden>Taking a while? <a id="direct" href="#">Open it directly</a></p></div>
+<div id="wait" role="status" aria-live="polite"><div class="ucard"><div class="ulogo"><img src="/logo.png" alt="Upright Migration Consultants"><i class="ushine"></i></div><div class="uwings" aria-hidden="true"><b></b><b></b><b></b></div><p>Opening the Call Back Sheet…</p><p id="slow" hidden>Taking a while? <a id="direct" href="#">Open it directly</a></p></div></div>
 <div id="dial" role="dialog" aria-label="Call with 3CX" aria-hidden="true"><p id="dialNum"></p><a id="dialGo" href="#">Call with 3CX</a><button type="button" id="dialX">Cancel</button></div>
 <iframe id="sheet" title="Upright Call Back Sheet" allow="clipboard-write" referrerpolicy="no-referrer"></iframe>
 <script>
